@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hogar Express - Tienda del Hogar</title>
+
+  <!-- Etiquetas Open Graph para vista previa en WhatsApp y redes -->
+  <meta property="og:title" content="Hogar Express - Tienda del Hogar" />
+  <meta property="og:description" content="Todo para tu hogar, rápido y fácil." />
+  <meta property="og:type" content="website" />
+  <meta name="description" content="Todo para tu hogar, rápido y fácil." />
+
+  <style>
+    /* Reset básico y variables de diseño */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-start: #f0f9ff;
+      --bg-end: #e0f2fe;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #0ea5e9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #bae6fd;
+      --surface: #ffffff;
+      --success: #059669;
+      --success-dark: #047857;
+      --danger: #e11d48;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --transit-bg: #dbeafe;
+      --transit-text: #1d4ed8;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(2, 132, 199, 0.08);
+      --shadow-md: 0 12px 28px -8px rgba(2, 132, 199, 0.18);
+      --shadow-lg: 0 20px 45px -10px rgba(15, 23, 42, 0.25);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 55%, var(--bg-start) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Animaciones CSS suaves */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-16px) scale(1.04); }
+    }
+
+    @keyframes cardFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.93) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes badgeBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.45); }
+      65% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .badge-bounce {
+      animation: badgeBounce 0.45s ease;
+    }
+
+    /* Acentos decorativos flotantes de fondo */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .bg-blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(60px);
+      opacity: 0.45;
+      animation: floatSlow 10s ease-in-out infinite;
+    }
+
+    .bg-blob-1 {
+      width: 300px;
+      height: 300px;
+      background: #7dd3fc;
+      top: -80px;
+      left: -80px;
+    }
+
+    .bg-blob-2 {
+      width: 360px;
+      height: 360px;
+      background: #93c5fd;
+      top: 35%;
+      right: -120px;
+      animation-duration: 13s;
+    }
+
+    /* Encabezado superior */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0c4a6e;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #0284c7;
+      font-weight: 600;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-google {
+      background: #ffffff;
+      color: #1e293b;
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-google:hover {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+    }
+
+    .google-g {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-owner {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      border-color: #7dd3fc;
+    }
+
+    .btn-owner:hover {
+      background: #bae6fd;
+    }
+
+    .btn-cart {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-cart:hover {
+      background: var(--primary-dark);
+    }
+
+    .cart-badge {
+      background: #fcd34d;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* Indicador de estado de la nube */
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #fbbf24;
+    }
+
+    .cloud-dot.online {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Banner Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(125deg, #0ea5e9 0%, #0284c7 55%, #0369a1 100%);
+      color: #ffffff;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-content {
+      max-width: 680px;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: #e0f2fe;
+      margin-bottom: 18px;
+    }
+
+    .hero-decor {
+      width: 130px;
+      height: 130px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    /* Filtros de categoría */
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .cat-btn.active {
+      background: #ffffff;
+      color: #0c4a6e;
+      border-color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Barra del catálogo + buscador */
+    .catalog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .catalog-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #bae6fd;
+      color: #0369a1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .catalog-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    .catalog-sub {
+      font-size: 12px;
+      color: #0369a1;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #38bdf8;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 14px;
+    }
+
+    /* Cuadrícula de productos */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      opacity: 0;
+      animation: cardFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: #38bdf8;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 190px;
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .card-img {
+      transform: scale(1.06);
+    }
+
+    .card-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #0284c7;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card-fallback span {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .card-cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0c4a6e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      padding: 10px 14px 14px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .card-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Estado vacío */
+    .empty-state {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 40px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Pie de página */
+    .footer {
+      background: rgba(255, 255, 255, 0.85);
+      border-top: 1px solid var(--border);
+      padding: 16px 14px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: modalPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal-card.sm {
+      max-width: 420px;
+      padding: 22px;
+    }
+
+    .modal-card.lg {
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #f0f9ff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e0f2fe;
+    }
+
+    /* Detalle del producto */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .detail-img-box {
+      background: #e0f2fe;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .detail-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-info {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .detail-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .detail-price {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+
+    .detail-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    .qty-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f0f9ff;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: #0c4a6e;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: #bae6fd;
+    }
+
+    .qty-val {
+      width: 36px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary-full:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success-full {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-success-full:hover {
+      background: var(--success-dark);
+    }
+
+    .btn-success-full:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Carrito lateral */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 45;
+      height: 100%;
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 18px;
+      background: linear-gradient(125deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      background: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cart-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cart-item-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #e0f2fe;
+      flex-shrink: 0;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-item-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369a1;
+      margin: 2px 0 6px;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f0f9ff;
+      color: #0c4a6e;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-del {
+      margin-left: auto;
+      background: #fff1f2;
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-foot {
+      padding: 14px 16px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-banner {
+      background: #f0f9ff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .text-input, .status-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .text-input:focus, .status-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0c4a6e;
+      padding-top: 4px;
+    }
+
+    /* Opción única Hogar Clientes */
+    .account-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #7dd3fc;
+      background: #f0f9ff;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .account-btn:hover {
+      background: #e0f2fe;
+    }
+
+    .account-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Panel del dueño */
+    .owner-head {
+      padding: 16px 20px;
+      background: linear-gradient(125deg, #0284c7, #1e40af);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .owner-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 14px 20px;
+      background: #f0f9ff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    .owner-list {
+      padding: 16px 20px;
+      overflow-y: auto;
+      max-height: 55vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .order-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .order-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .status-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .status-transit {
+      background: var(--transit-bg);
+      color: var(--transit-text);
+    }
+
+    .status-done {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .order-meta {
+      background: #f0f9ff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .order-items {
+      list-style: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .order-items li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .order-items li:last-child {
+      border-bottom: none;
+    }
+
+    .order-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: toastSlideUp 0.25s ease forwards;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .err-msg {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Adaptación responsiva */
+    @media (max-width: 1024px) {
+      .products-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .hero-decor {
+        display: none;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-img-box {
+        height: 220px;
+        min-height: 220px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-inner {
+        padding: 10px 12px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .brand-title {
+        font-size: 16px;
+      }
+
+      .btn {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-img-wrap {
+        height: 200px;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      .stat-val {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decoración de fondo -->
+  <div class="bg-decor">
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+  </div>
+
+  <!-- Encabezado -->
+  <header class="header">
+    <div class="header-inner">
+      <button type="button" class="brand" onclick="resetFilters()">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">Hogar Express</span>
+          <span class="brand-sub">Todo para tu hogar, rápido y fácil</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-google" onclick="handleGoogleAuthClick()">
+          <span class="google-g">G</span>
+          <span id="googleAuthLabel">Iniciar sesión</span>
+        </button>
+
+        <button type="button" class="btn btn-owner" onclick="openOwnerLoginModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <span>Dueño</span>
+        </button>
+
+        <button type="button" class="btn btn-cart" onclick="toggleCartDrawer(true)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+            <path d="M2 3h3l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"></path>
+          </svg>
+          <span>Carrito</span>
+          <span id="cartCountBadge" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="container">
+    <!-- Banner principal -->
+    <section class="hero">
+      <div class="hero-content">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <span class="hero-pill" style="margin-bottom:0;">Envío rápido a la puerta de tu casa</span>
+          <span id="heroCloudStatus" class="cloud-pill">
+            <span id="heroCloudDot" class="cloud-dot"></span>
+            <span id="heroCloudText">Conectando...</span>
+          </span>
+        </div>
+        <h1>Renueva tu hogar con un solo clic</h1>
+        <p>Toca cualquier producto para verlo con más detalle, elegir la cantidad y presionar <strong>Comprar</strong> para enviarlo directamente a tu carrito.</p>
+
+        <div class="categories">
+          <button type="button" class="cat-btn active" data-category="Todos" onclick="selectCategory('Todos')">Todos</button>
+          <button type="button" class="cat-btn" data-category="Cocina" onclick="selectCategory('Cocina')">Cocina</button>
+          <button type="button" class="cat-btn" data-category="Dormitorio" onclick="selectCategory('Dormitorio')">Dormitorio</button>
+          <button type="button" class="cat-btn" data-category="Sala y Confort" onclick="selectCategory('Sala y Confort')">Sala y Confort</button>
+        </div>
+      </div>
+
+      <div class="hero-decor" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4z"></path>
+          <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path>
+          <path d="M6 18v2M18 18v2"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Catálogo y búsqueda -->
+    <section style="display:flex; flex-direction:column; gap:16px;">
+      <div class="catalog-header">
+        <div class="catalog-title-wrap">
+          <div class="catalog-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="catalog-title">Catálogo de Productos del Hogar</h2>
+            <p id="catalogSubtitle" class="catalog-sub">Mostrando 8 productos disponibles</p>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="Buscar licuadora, sábanas, ollas..." oninput="handleSearchInput(this.value)" />
+          <button id="clearSearchBtn" type="button" class="search-clear hidden" onclick="clearSearch()" title="Limpiar">✕</button>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="products-grid"></div>
+
+      <div id="emptyProductsState" class="empty-state hidden">
+        <p style="font-weight:800; font-size:15px;">No encontramos productos con ese filtro</p>
+        <p style="font-size:13px; color:#64748b;">Intenta con otra palabra o vuelve a ver todas las categorías.</p>
+        <button type="button" class="btn btn-cart" onclick="resetFilters()">Ver todos los productos</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <strong>Hogar Express &copy; 2026 - Todos los derechos reservados</strong>
+      <span>Pedidos sincronizados en la nube con Firebase Firestore.</span>
+    </div>
+  </footer>
+
+  <!-- Modal Detalle del Producto -->
+  <div id="productDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductDetailModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="detailCategoryBadge" style="background:#bae6fd; color:#0c4a6e; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;">Categoría</span>
+        <button type="button" class="modal-close" onclick="closeProductDetailModal()" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-img-box">
+          <img id="detailProductImg" alt="" />
+          <div id="detailProductFallback" class="card-fallback hidden">
+            <div id="detailFallbackSvg"></div>
+            <span>Vista previa del producto</span>
+          </div>
+        </div>
+        <div class="detail-info">
+          <div>
+            <h3 id="detailProductName" class="detail-name">Producto</h3>
+            <p id="detailProductPrice" class="detail-price">$0</p>
+            <p id="detailProductDesc" class="detail-desc">Descripción</p>
+          </div>
+          <div>
+            <div class="qty-row">
+              <span class="qty-label">Cantidad</span>
+              <div class="qty-ctrl">
+                <button type="button" class="qty-btn" onclick="changeDetailQuantity(-1)">−</button>
+                <span id="detailQuantityValue" class="qty-val">1</span>
+                <button type="button" class="qty-btn" onclick="changeDetailQuantity(1)">+</button>
+              </div>
+            </div>
+            <button type="button" class="btn-primary-full" onclick="buyFromDetailModal()">Comprar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrito lateral -->
+  <div id="cartDrawerBackdrop" class="drawer-backdrop hidden" onclick="toggleCartDrawer(false)"></div>
+  <aside id="cartDrawer" class="drawer">
+    <div class="drawer-head">
+      <h2>Tu Carrito de Compras</h2>
+      <button type="button" class="modal-close" style="background:rgba(255,255,255,0.2); border:none; color:#fff;" onclick="toggleCartDrawer(false)">✕</button>
+    </div>
+    <div id="cartItemsContainer" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <div class="auth-banner">
+        <div id="cartAuthStatusText">Inicia sesión con <strong>Hogar Clientes</strong> para pedir.</div>
+        <button type="button" class="btn btn-google" style="padding:5px 10px; font-size:11px;" onclick="openGoogleLoginModal()">Cuenta</button>
+      </div>
+      <div class="form-row">
+        <input id="deliveryAddress" class="text-input" type="text" placeholder="Dirección de entrega" />
+        <input id="deliveryPhone" class="text-input" type="tel" placeholder="Teléfono / WhatsApp" />
+      </div>
+      <div class="total-row">
+        <span>Total a pagar:</span>
+        <span id="cartTotalPrice">$0</span>
+      </div>
+      <button id="placeOrderBtn" type="button" class="btn-success-full" onclick="handlePlaceOrder()">Realizar Pedido</button>
+    </div>
+  </aside>
+
+  <!-- Modal Iniciar Sesión con Google (Cuenta única: Hogar Clientes) -->
+  <div id="googleLoginModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGoogleLoginModal()">
+    <div class="modal-card sm" style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="google-g" style="width:32px; height:32px; font-size:15px;">G</span>
+          <div>
+            <h3 style="font-size:16px; font-weight:800;">Iniciar sesión con Google</h3>
+            <p style="font-size:12px; color:#64748b;">Hogar Express - Acceso de clientes</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeGoogleLoginModal()">✕</button>
+      </div>
+
+      <div>
+        <label for="customerNameInput" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Tu nombre (opcional, para identificar tu pedido):</label>
+        <input id="customerNameInput" class="text-input" type="text" placeholder="Ej. María Gómez" />
+      </div>
+
+      <p style="font-size:12px; color:#475569;">Toca la cuenta <strong>Hogar Clientes</strong> para continuar:</p>
+      <button type="button" class="account-btn" onclick="completeGoogleLogin()">
+        <div class="account-avatar">HC</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:14px; font-weight:800; color:#0f172a;">Hogar Clientes</div>
+          <div style="font-size:12px; color:#475569;">clientes@hogarexpress.com</div>
+        </div>
+        <span style="color:#0284c7; font-weight:800;">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Pedido Exitoso -->
+  <div id="orderSuccessModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeOrderSuccessModal()">
+    <div class="modal-card sm" style="text-align:center; display:flex; flex-direction:column; gap:14px;">
+      <div style="width:60px; height:60px; border-radius:999px; background:#d1fae5; color:#059669; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:28px; font-weight:800;">✓</div>
+      <h3 style="font-size:18px; font-weight:800;">¡Pedido enviado con éxito!</h3>
+      <p id="orderSuccessSub" style="font-size:13px; color:#64748b;">Tu pedido ya llegó en tiempo real al panel del Dueño.</p>
+      <div id="orderReceiptSummary" class="order-meta" style="text-align:left;"></div>
+      <button type="button" class="btn-primary-full" onclick="closeOrderSuccessModal()">Seguir comprando</button>
+    </div>
+  </div>
+
+  <!-- Modal Contraseña del Dueño -->
+  <div id="ownerLoginModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeOwnerLoginModal()">
+    <div class="modal-card sm" style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="font-size:16px; font-weight:800;">Acceso del Dueño</h3>
+        <button type="button" class="modal-close" onclick="closeOwnerLoginModal()">✕</button>
+      </div>
+      <p style="font-size:13px; color:#475569;">Ingresa la contraseña del dueño para ver todos los pedidos recibidos en tiempo real.</p>
+      <form onsubmit="submitOwnerPassword(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <input id="ownerPasswordInput" class="text-input" type="password" inputmode="numeric" placeholder="Contraseña del dueño" autocomplete="off" />
+          <p id="ownerPasswordError" class="err-msg hidden">Contraseña incorrecta. Intenta de nuevo.</p>
+        </div>
+        <button type="submit" class="btn-primary-full">Entrar al Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panel del Dueño -->
+  <div id="ownerDashboardModal" class="modal-backdrop hidden">
+    <div class="modal-card lg">
+      <div class="owner-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="font-size:17px; font-weight:800;">Panel del Dueño - Pedidos</h2>
+            <span id="ownerCloudBadge" class="cloud-pill">
+              <span id="ownerCloudDot" class="cloud-dot"></span>
+              <span id="ownerCloudText">Modo local</span>
+            </span>
+          </div>
+          <p style="font-size:11px; color:#e0f2fe; margin-top:2px;">Sincronización en tiempo real desde cualquier celular o computador</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="clearDeliveredOrders()">Limpiar entregados</button>
+          <button type="button" class="btn" style="background:#e11d48; color:#fff;" onclick="lockAndCloseOwnerDashboard()">Salir</button>
+        </div>
+      </div>
+      <div class="owner-stats">
+        <div class="stat-box">
+          <span class="stat-label">Total Pedidos</span>
+          <span id="statTotalOrders" class="stat-val">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Pendientes</span>
+          <span id="statPendingOrders" class="stat-val" style="color:#d97706;">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Ingresos</span>
+          <span id="statTotalRevenue" class="stat-val" style="color:#059669;">$0</span>
+        </div>
+      </div>
+      <div id="ownerOrdersList" class="owner-list"></div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toastNotification" class="toast hidden">Mensaje</div>
+
+  <!-- Firebase Compat SDKs (sin type="module" para compatibilidad total en celular y PC) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Configuración real de Firebase Firestore (hogarxpress-91565)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjGva9Fr8BrNloANfFIcgdvWu77MERaX0",
+      authDomain: "hogarxpress-91565.firebaseapp.com",
+      projectId: "hogarxpress-91565",
+      storageBucket: "hogarxpress-91565.firebasestorage.app",
+      messagingSenderId: "598606829164",
+      appId: "1:598606829164:web:13d13a69f2a33f2181ea49",
+      measurementId: "G-FJJCDKKC3N"
+    };
+
+    const OWNER_PASSCODE = "1234";
+    const CART_STORAGE_KEY = "hogar_express_cart_v4";
+    const ORDERS_STORAGE_KEY = "hogar_express_orders_v4";
+    const GOOGLE_USER_STORAGE_KEY = "hogar_express_google_user_v4";
+
+    let db = null;
+    let isCloudConnected = false;
+    let cloudOrders = [];
+    let unsubscribeOrders = null;
+
+    // Íconos SVG de respaldo si una imagen no carga
+    const FALLBACK_SVGS = {
+      bed: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10"></path><path d="M2 12h20"></path><path d="M2 17v3M22 17v3"></path></svg>',
+      blender: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.5 11h-7L7 3z"></path><rect x="6" y="14" width="12" height="7" rx="2"></rect></svg>',
+      coffee: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"></path></svg>',
+      lamp: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l3 8H5l3-8z"></path><path d="M12 10v10"></path><path d="M8 20h8"></path></svg>',
+      pot: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6z"></path><path d="M2 11h2M20 11h2"></path><path d="M8 7h8"></path></svg>',
+      pillow: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"></rect><path d="M7 10c3 2 7 2 10 0"></path></svg>',
+      shelf: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line></svg>',
+      fan: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="18" rx="4"></rect><line x1="12" y1="6" x2="12" y2="14"></line><line x1="6" y1="22" x2="18" y2="22"></line></svg>'
+    };
+
+    // Catálogo de 8 productos del hogar
+    const PRODUCTS = [
+      {
+        id: "prod-1",
+        name: "Juego de Sábanas Premium Queen",
+        category: "Dormitorio",
+        price: 89900,
+        description: "Microfibra ultrasuave de 400 hilos, fresca, transpirable y resistente a las arrugas. Incluye sábana ajustable, plana y 2 fundas.",
+        image: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
+        svgKey: "bed"
+      },
+      {
+        id: "prod-2",
+        name: "Licuadora PowerMix 600W",
+        category: "Cocina",
+        price: 145000,
+        description: "Vaso de vidrio refractario de 1.5 litros con cuchillas de acero inoxidable de 6 aspas capaces de triturar hielo y preparar batidos.",
+        image: "https://images.unsplash.com/photo-1570222094114-d054a917e56b?auto=format&fit=crop&w=800&q=80",
+        svgKey: "blender"
+      },
+      {
+        id: "prod-3",
+        name: "Cafetera Eléctrica Aroma 12 Tazas",
+        category: "Cocina",
+        price: 119000,
+        description: "Filtro permanente lavable, sistema antigoteo y jarra térmica para mantener tu café caliente y con excelente sabor.",
+        image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80",
+        svgKey: "coffee"
+      },
+      {
+        id: "prod-4",
+        name: "Lámpara de Mesa Nórdica LED",
+        category: "Sala y Confort",
+        price: 68500,
+        description: "Base decorativa de estilo moderno con luz cálida envolvente, ideal para mesas de noche, escritorios o rincones de lectura.",
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+        svgKey: "lamp"
+      },
+      {
+        id: "prod-5",
+        name: "Batería de Cocina Antiadherente 7 pzas",
+        category: "Cocina",
+        price: 249000,
+        description: "Ollas y sartenes con recubrimiento antiadherente de fácil limpieza, mangos ergonómicos antitérmicos y calor uniforme.",
+        image: "https://images.unsplash.com/photo-1584990347449-a2d4ff610467?auto=format&fit=crop&w=800&q=80",
+        svgKey: "pot"
+      },
+      {
+        id: "prod-6",
+        name: "Set de Almohadas Ortopédicas x2",
+        category: "Dormitorio",
+        price: 79900,
+        description: "Espuma viscoelástica de alta densidad que se adapta al contorno de cuello y cabeza para brindar un descanso ergonómico.",
+        image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80",
+        svgKey: "pillow"
+      },
+      {
+        id: "prod-7",
+        name: "Organizador Multiusos 3 Niveles",
+        category: "Sala y Confort",
+        price: 54000,
+        description: "Estante compacto de 3 niveles para aprovechar el espacio en salas, baños, habitaciones o cocina con diseño elegante.",
+        image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=80",
+        svgKey: "shelf"
+      },
+      {
+        id: "prod-8",
+        name: "Ventilador de Torre Silencioso",
+        category: "Sala y Confort",
+        price: 189000,
+        description: "Diseño estilizado de bajo ruido con oscilación amplia y múltiples velocidades para refrescar salas y habitaciones.",
+        image: "https://images.unsplash.com/photo-1585338447937-7082f8fc763d?auto=format&fit=crop&w=800&q=80",
+        svgKey: "fan"
+      }
+    ];
+
+    let selectedCategory = "Todos";
+    let searchQuery = "";
+    let cart = loadCartFromStorage();
+    let googleUser = null;
+    let resumeOrderAfterLogin = false;
+    let isOwnerUnlocked = false;
+    let activeDetailProductId = null;
+    let detailQuantity = 1;
+    let toastTimer = null;
+
+    function updateCloudStatusUI(online, label) {
+      isCloudConnected = online;
+      const text = label || (online ? "Nube conectada" : "Modo local");
+
+      const heroDot = document.getElementById("heroCloudDot");
+      const heroText = document.getElementById("heroCloudText");
+      if (heroDot) heroDot.classList.toggle("online", online);
+      if (heroText) heroText.textContent = text;
+
+      const ownerDot = document.getElementById("ownerCloudDot");
+      const ownerText = document.getElementById("ownerCloudText");
+      if (ownerDot) ownerDot.classList.toggle("online", online);
+      if (ownerText) ownerText.textContent = text;
+    }
+
+    function initFirebase() {
+      try {
+        if (typeof firebase === "undefined" || !firebase.firestore) {
+          updateCloudStatusUI(false, "Modo local");
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        startOrdersListener();
+      } catch (err) {
+        console.warn("Firebase no disponible, usando modo local:", err);
+        updateCloudStatusUI(false, "Modo local");
+      }
+    }
+
+    function startOrdersListener() {
+      if (!db || unsubscribeOrders) return;
+      try {
+        unsubscribeOrders = db.collection("orders")
+          .orderBy("createdAt", "desc")
+          .onSnapshot(function (snapshot) {
+            const list = [];
+            snapshot.forEach(function (doc) {
+              const data = doc.data() || {};
+              list.push(Object.assign({ docId: doc.id }, data));
+            });
+            cloudOrders = list;
+            writeOrdersLocal(list);
+            updateCloudStatusUI(true, "Nube conectada");
+            if (isOwnerUnlocked) {
+              renderOwnerOrders();
+            }
+          }, function (err) {
+            console.warn("Error leyendo Firestore en tiempo real:", err);
+            updateCloudStatusUI(false, "Modo local");
+            if (isOwnerUnlocked) {
+              renderOwnerOrders();
+            }
+          });
+      } catch (err) {
+        console.warn("No se pudo iniciar listener de pedidos:", err);
+        updateCloudStatusUI(false, "Modo local");
+      }
+    }
+
+    function formatCOP(amount) {
+      try {
+        return new Intl.NumberFormat("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0
+        }).format(Number(amount) || 0);
+      } catch (e) {
+        return "$" + Math.round(Number(amount) || 0);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastNotification");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(function (entry) {
+          const prod = PRODUCTS.find(function (p) { return p.id === entry.productId; });
+          const qty = Math.max(1, parseInt(entry.quantity, 10) || 1);
+          return prod ? { product: prod, quantity: qty } : null;
+        }).filter(Boolean);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCartToStorage() {
+      try {
+        const compact = cart.map(function (item) {
+          return { productId: item.product.id, quantity: item.quantity };
+        });
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact));
+      } catch (e) {}
+    }
+
+    function readOrdersLocal() {
+      try {
+        const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeOrdersLocal(orders) {
+      try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+      } catch (e) {}
+    }
+
+    function getActiveOrders() {
+      return isCloudConnected ? cloudOrders : readOrdersLocal();
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-category") === cat);
+      });
+      renderProducts();
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchQuery);
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      handleSearchInput("");
+      input.focus();
+    }
+
+    function resetFilters() {
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      selectCategory("Todos");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleCardImgError(imgEl) {
+      imgEl.classList.add("hidden");
+      const fallback = imgEl.nextElementSibling;
+      if (fallback) fallback.classList.remove("hidden");
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const empty = document.getElementById("emptyProductsState");
+      const sub = document.getElementById("catalogSubtitle");
+
+      const filtered = PRODUCTS.filter(function (p) {
+        const okCat = selectedCategory === "Todos" || p.category === selectedCategory;
+        const okSearch = !searchQuery ||
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.description.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery);
+        return okCat && okSearch;
+      });
+
+      sub.textContent = "Mostrando " + filtered.length + " producto(s) disponible(s)";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(function (p, i) {
+        return (
+          '<article class="product-card" style="animation-delay:' + (i * 55) + 'ms" onclick="openProductDetailModal(\'' + p.id + '\')">' +
+            '<div>' +
+              '<div class="card-img-wrap">' +
+                '<img class="card-img" src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" onerror="handleCardImgError(this)" />' +
+                '<div class="card-fallback hidden">' +
+                  (FALLBACK_SVGS[p.svgKey] || "") +
+                  '<span>' + escapeHtml(p.category) + '</span>' +
+                '</div>' +
+                '<span class="card-cat-badge">' + escapeHtml(p.category) + '</span>' +
+              '</div>' +
+              '<div class="card-body">' +
+                '<h3 class="card-title">' + escapeHtml(p.name) + '</h3>' +
+                '<p class="card-desc">' + escapeHtml(p.description) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-footer">' +
+              '<span class="card-price">' + formatCOP(p.price) + '</span>' +
+              '<span class="card-cta">Ver detalle →</span>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    function openProductDetailModal(id) {
+      const p = PRODUCTS.find(function (item) { return item.id === id; });
+      if (!p) return;
+
+      activeDetailProductId = p.id;
+      detailQuantity = 1;
+
+      document.getElementById("detailCategoryBadge").textContent = p.category;
+      document.getElementById("detailProductName").textContent = p.name;
+      document.getElementById("detailProductPrice").textContent = formatCOP(p.price);
+      document.getElementById("detailProductDesc").textContent = p.description;
+      document.getElementById("detailQuantityValue").textContent = "1";
+
+      const img = document.getElementById("detailProductImg");
+      const fb = document.getElementById("detailProductFallback");
+      document.getElementById("detailFallbackSvg").innerHTML = FALLBACK_SVGS[p.svgKey] || "";
+      fb.classList.add("hidden");
+      img.classList.remove("hidden");
+      img.onerror = handleDetailImageError;
+      img.src = p.image;
+      img.alt = p.name;
+
+      document.getElementById("productDetailModal").classList.remove("hidden");
+    }
+
+    function handleDetailImageError() {
+      document.getElementById("detailProductImg").classList.add("hidden");
+      document.getElementById("detailProductFallback").classList.remove("hidden");
+    }
+
+    function closeProductDetailModal() {
+      activeDetailProductId = null;
+      document.getElementById("productDetailModal").classList.add("hidden");
+    }
+
+    function changeDetailQuantity(delta) {
+      detailQuantity = Math.max(1, detailQuantity + delta);
+      document.getElementById("detailQuantityValue").textContent = String(detailQuantity);
+    }
+
+    function buyFromDetailModal() {
+      const p = PRODUCTS.find(function (item) { return item.id === activeDetailProductId; });
+      if (!p) return;
+      addProductToCart(p, detailQuantity);
+      closeProductDetailModal();
+      toggleCartDrawer(true);
+      showToast('"' + p.name + '" agregado al carrito');
+    }
+
+    function pulseCartBadge() {
+      const badge = document.getElementById("cartCountBadge");
+      badge.classList.remove("badge-bounce");
+      void badge.offsetWidth;
+      badge.classList.add("badge-bounce");
+    }
+
+    function addProductToCart(product, qty) {
+      const existing = cart.find(function (item) { return item.product.id === product.id; });
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        cart.push({ product: product, quantity: qty });
+      }
+      saveCartToStorage();
+      updateCartUI();
+      pulseCartBadge();
+    }
+
+    function updateCartItemQuantity(productId, delta) {
+      const idx = cart.findIndex(function (item) { return item.product.id === productId; });
+      if (idx === -1) return;
+      const next = cart[idx].quantity + delta;
+      if (next <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        cart[idx].quantity = next;
+      }
+      saveCartToStorage();
+      updateCartUI();
+      pulseCartBadge();
+    }
+
+    function removeCartItem(productId) {
+      cart = cart.filter(function (item) { return item.product.id !== productId; });
+      saveCartToStorage();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce(function (s, i) { return s + i.quantity; }, 0);
+      const totalPrice = cart.reduce(function (s, i) { return s + i.product.price * i.quantity; }, 0);
+
+      document.getElementById("cartCountBadge").textContent = String(totalItems);
+      document.getElementById("cartTotalPrice").textContent = formatCOP(totalPrice);
+
+      const container = document.getElementById("cartItemsContainer");
+      if (cart.length === 0) {
+        container.innerHTML =
+          '<div style="text-align:center; padding:48px 16px; color:#475569;">' +
+            '<p style="font-weight:800; font-size:15px; margin-bottom:4px;">Tu carrito está vacío</p>' +
+            '<p style="font-size:12px;">Toca cualquier producto para ver detalles y comprar.</p>' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = cart.map(function (item) {
+        return (
+          '<div class="cart-item">' +
+            '<img class="cart-item-img" src="' + escapeHtml(item.product.image) + '" alt="' + escapeHtml(item.product.name) + '" onerror="this.style.display=\'none\'" />' +
+            '<div class="cart-item-info">' +
+              '<div class="cart-item-title">' + escapeHtml(item.product.name) + '</div>' +
+              '<div class="cart-item-price">' + formatCOP(item.product.price * item.quantity) + '</div>' +
+              '<div class="cart-item-controls">' +
+                '<button type="button" class="mini-btn" onclick="updateCartItemQuantity(\'' + item.product.id + '\', -1)">−</button>' +
+                '<span style="font-size:12px; font-weight:800; min-width:20px; text-align:center;">' + item.quantity + '</span>' +
+                '<button type="button" class="mini-btn" onclick="updateCartItemQuantity(\'' + item.product.id + '\', 1)">+</button>' +
+                '<button type="button" class="mini-del" onclick="removeCartItem(\'' + item.product.id + '\')">Eliminar</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById("cartDrawer");
+      const backdrop = document.getElementById("cartDrawerBackdrop");
+      if (open) {
+        backdrop.classList.remove("hidden");
+        drawer.classList.add("open");
+      } else {
+        backdrop.classList.add("hidden");
+        drawer.classList.remove("open");
+      }
+    }
+
+    function loadGoogleSession() {
+      try {
+        const raw = localStorage.getItem(GOOGLE_USER_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.name && parsed.email) googleUser = parsed;
+        }
+      } catch (e) {}
+      updateGoogleAuthUI();
+    }
+
+    function handleGoogleAuthClick() {
+      if (googleUser) {
+        googleUser = null;
+        try { localStorage.removeItem(GOOGLE_USER_STORAGE_KEY); } catch (e) {}
+        updateGoogleAuthUI();
+        showToast("Sesión cerrada");
+      } else {
+        openGoogleLoginModal();
+      }
+    }
+
+    function openGoogleLoginModal() {
+      const nameInput = document.getElementById("customerNameInput");
+      if (nameInput && googleUser && googleUser.name !== "Hogar Clientes") {
+        nameInput.value = googleUser.name;
+      }
+      document.getElementById("googleLoginModal").classList.remove("hidden");
+    }
+
+    function closeGoogleLoginModal() {
+      resumeOrderAfterLogin = false;
+      document.getElementById("googleLoginModal").classList.add("hidden");
+    }
+
+    function completeGoogleLogin() {
+      const typedName = (document.getElementById("customerNameInput").value || "").trim();
+      const displayName = typedName || "Hogar Clientes";
+      googleUser = { name: displayName, email: "clientes@hogarexpress.com" };
+      try { localStorage.setItem(GOOGLE_USER_STORAGE_KEY, JSON.stringify(googleUser)); } catch (e) {}
+      const resume = resumeOrderAfterLogin;
+      resumeOrderAfterLogin = false;
+      document.getElementById("googleLoginModal").classList.add("hidden");
+      updateGoogleAuthUI();
+      showToast("Sesión iniciada como " + displayName);
+      if (resume && cart.length > 0) handlePlaceOrder();
+    }
+
+    function updateGoogleAuthUI() {
+      const lbl = document.getElementById("googleAuthLabel");
+      const banner = document.getElementById("cartAuthStatusText");
+      if (googleUser) {
+        lbl.textContent = googleUser.name;
+        banner.innerHTML = "Conectado: <strong>" + escapeHtml(googleUser.name) + "</strong>";
+      } else {
+        lbl.textContent = "Iniciar sesión";
+        banner.innerHTML = "Inicia sesión con <strong>Hogar Clientes</strong> para pedir.";
+      }
+    }
+
+    async function handlePlaceOrder() {
+      if (cart.length === 0) {
+        showToast("Tu carrito está vacío.");
+        return;
+      }
+      if (!googleUser) {
+        resumeOrderAfterLogin = true;
+        openGoogleLoginModal();
+        showToast("Inicia sesión con Hogar Clientes para realizar tu pedido.");
+        return;
+      }
+
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Enviando pedido...";
+
+      const total = cart.reduce(function (s, i) { return s + i.product.price * i.quantity; }, 0);
+      const address = document.getElementById("deliveryAddress").value.trim() || "No especificada";
+      const phone = document.getElementById("deliveryPhone").value.trim() || "No especificado";
+      const nowIso = new Date().toISOString();
+      const orderId = "PED-" + Date.now();
+
+      const orderData = {
+        id: orderId,
+        customerName: googleUser.name,
+        customerEmail: googleUser.email,
+        address: address,
+        phone: phone,
+        items: cart.map(function (i) {
+          return { id: i.product.id, name: i.product.name, price: i.product.price, quantity: i.quantity };
+        }),
+        total: total,
+        status: "Pendiente",
+        timestamp: nowIso,
+        createdAt: Date.now()
+      };
+
+      // Guardar siempre respaldo local
+      const localOrders = readOrdersLocal();
+      localOrders.unshift(orderData);
+      writeOrdersLocal(localOrders);
+
+      let savedInCloud = false;
+      if (db) {
+        try {
+          await db.collection("orders").doc(orderId).set(orderData);
+          savedInCloud = true;
+          updateCloudStatusUI(true, "Nube conectada");
+        } catch (err) {
+          console.warn("No se pudo guardar en Firestore, quedó guardado localmente:", err);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Realizar Pedido";
+
+      const summary = orderData.items.map(function (i) {
+        return i.quantity + "x " + escapeHtml(i.name);
+      }).join(", ");
+
+      document.getElementById("orderSuccessSub").textContent = savedInCloud
+        ? "Tu pedido se guardó en la nube y ya lo ve el Dueño en tiempo real."
+        : "Tu pedido se guardó en este dispositivo (sin conexión a la nube).";
+
+      document.getElementById("orderReceiptSummary").innerHTML =
+        "<p><strong>Pedido:</strong> " + escapeHtml(orderData.id) + "</p>" +
+        "<p><strong>Cliente:</strong> " + escapeHtml(orderData.customerName) + "</p>" +
+        "<p><strong>Correo:</strong> " + escapeHtml(orderData.customerEmail) + "</p>" +
+        "<p><strong>Productos:</strong> " + summary + "</p>" +
+        "<p><strong>Dirección:</strong> " + escapeHtml(orderData.address) + " | <strong>Tel:</strong> " + escapeHtml(orderData.phone) + "</p>" +
+        "<p style='font-size:14px; font-weight:800; color:#0c4a6e; margin-top:4px;'>Total: " + formatCOP(orderData.total) + "</p>";
+
+      cart = [];
+      document.getElementById("deliveryAddress").value = "";
+      document.getElementById("deliveryPhone").value = "";
+      saveCartToStorage();
+      updateCartUI();
+      toggleCartDrawer(false);
+      document.getElementById("orderSuccessModal").classList.remove("hidden");
+
+      if (isOwnerUnlocked) renderOwnerOrders();
+    }
+
+    function closeOrderSuccessModal() {
+      document.getElementById("orderSuccessModal").classList.add("hidden");
+    }
+
+    function openOwnerLoginModal() {
+      if (isOwnerUnlocked) {
+        openOwnerDashboard();
+        return;
+      }
+      document.getElementById("ownerPasswordInput").value = "";
+      document.getElementById("ownerPasswordError").classList.add("hidden");
+      document.getElementById("ownerLoginModal").classList.remove("hidden");
+    }
+
+    function closeOwnerLoginModal() {
+      document.getElementById("ownerLoginModal").classList.add("hidden");
+    }
+
+    function submitOwnerPassword(e) {
+      e.preventDefault();
+      const val = document.getElementById("ownerPasswordInput").value.trim();
+      const err = document.getElementById("ownerPasswordError");
+      if (val === OWNER_PASSCODE) {
+        err.classList.add("hidden");
+        isOwnerUnlocked = true;
+        document.getElementById("ownerLoginModal").classList.add("hidden");
+        openOwnerDashboard();
+      } else {
+        err.classList.remove("hidden");
+      }
+    }
+
+    function openOwnerDashboard() {
+      renderOwnerOrders();
+      document.getElementById("ownerDashboardModal").classList.remove("hidden");
+    }
+
+    function lockAndCloseOwnerDashboard() {
+      isOwnerUnlocked = false;
+      document.getElementById("ownerDashboardModal").classList.add("hidden");
+      showToast("Panel del dueño bloqueado");
+    }
+
+    function getStatusClass(status) {
+      if (status === "Entregado") return "status-done";
+      if (status === "En camino") return "status-transit";
+      return "status-pending";
+    }
+
+    function renderOwnerOrders() {
+      const orders = getActiveOrders();
+      const list = document.getElementById("ownerOrdersList");
+
+      document.getElementById("statTotalOrders").textContent = String(orders.length);
+      document.getElementById("statPendingOrders").textContent = String(orders.filter(function (o) { return o.status !== "Entregado"; }).length);
+      document.getElementById("statTotalRevenue").textContent = formatCOP(orders.reduce(function (s, o) { return s + (Number(o.total) || 0); }, 0));
+
+      if (orders.length === 0) {
+        list.innerHTML =
+          '<div style="background:#fff; border:1px solid #bae6fd; border-radius:14px; padding:32px; text-align:center; color:#475569;">' +
+            '<p style="font-weight:800; font-size:14px;">Aún no hay pedidos registrados</p>' +
+            '<p style="font-size:12px; margin-top:4px;">Cuando un cliente haga un pedido desde cualquier celular, aparecerá aquí al instante.</p>' +
+          '</div>';
+        return;
+      }
+
+      list.innerHTML = orders.map(function (o) {
+        const key = o.docId || o.id;
+        const st = o.status || "Pendiente";
+        const dateLabel = o.timestamp ? new Date(o.timestamp).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }) : "Reciente";
+        const itemsHtml = (o.items || []).map(function (it) {
+          return '<li><span><strong>' + it.quantity + 'x</strong> ' + escapeHtml(it.name) + '</span><span>' + formatCOP(it.price * it.quantity) + '</span></li>';
+        }).join("");
+
+        return (
+          '<div class="order-card">' +
+            '<div class="order-top">' +
+              '<div>' +
+                '<strong style="color:#0c4a6e; font-size:13px;">' + escapeHtml(o.id || key) + '</strong> ' +
+                '<span class="status-pill ' + getStatusClass(st) + '">' + escapeHtml(st) + '</span>' +
+                '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtml(dateLabel) + '</div>' +
+              '</div>' +
+              '<strong style="font-size:16px; color:#0c4a6e;">' + formatCOP(o.total) + '</strong>' +
+            '</div>' +
+            '<div class="order-meta">' +
+              '<span><strong>Cliente:</strong> ' + escapeHtml(o.customerName) + ' (' + escapeHtml(o.customerEmail) + ')</span>' +
+              '<span><strong>Dirección:</strong> ' + escapeHtml(o.address) + ' | <strong>Tel:</strong> ' + escapeHtml(o.phone) + '</span>' +
+            '</div>' +
+            '<ul class="order-items">' + itemsHtml + '</ul>' +
+            '<div class="order-actions">' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                '<label style="font-size:11px; font-weight:700; color:#475569;">Estado:</label>' +
+                '<select class="status-select" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;" onchange="updateOrderStatus(\'' + escapeHtml(key) + '\', this.value)">' +
+                  '<option value="Pendiente"' + (st === "Pendiente" ? " selected" : "") + '>Pendiente</option>' +
+                  '<option value="En camino"' + (st === "En camino" ? " selected" : "") + '>En camino</option>' +
+                  '<option value="Entregado"' + (st === "Entregado" ? " selected" : "") + '>Entregado</option>' +
+                '</select>' +
+              '</div>' +
+              '<button type="button" class="btn" style="background:#fff1f2; color:#e11d48; border-color:#fecdd3; padding:6px 12px; font-size:12px;" onclick="deleteOrderById(\'' + escapeHtml(key) + '\')">Eliminar</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const localOrders = readOrdersLocal();
+      const idx = localOrders.findIndex(function (o) { return (o.docId || o.id) === orderId; });
+      if (idx !== -1) {
+        localOrders[idx].status = newStatus;
+        writeOrdersLocal(localOrders);
+      }
+
+      if (db && isCloudConnected) {
+        try {
+          await db.collection("orders").doc(orderId).update({ status: newStatus });
+        } catch (err) {
+          console.warn("No se pudo actualizar en Firestore:", err);
+        }
+      } else {
+        renderOwnerOrders();
+      }
+      showToast("Estado actualizado a " + newStatus);
+    }
+
+    async function deleteOrderById(orderId) {
+      writeOrdersLocal(readOrdersLocal().filter(function (o) { return (o.docId || o.id) !== orderId; }));
+      if (db && isCloudConnected) {
+        try {
+          await db.collection("orders").doc(orderId).delete();
+        } catch (err) {
+          console.warn("No se pudo eliminar en Firestore:", err);
+        }
+      } else {
+        renderOwnerOrders();
+      }
+      showToast("Pedido eliminado");
+    }
+
+    async function clearDeliveredOrders() {
+      const delivered = getActiveOrders().filter(function (o) { return o.status === "Entregado"; });
+      writeOrdersLocal(readOrdersLocal().filter(function (o) { return o.status !== "Entregado"; }));
+
+      if (db && isCloudConnected) {
+        for (let i = 0; i < delivered.length; i++) {
+          const docId = delivered[i].docId || delivered[i].id;
+          try {
+            await db.collection("orders").doc(docId).delete();
+          } catch (err) {}
+        }
+      } else {
+        renderOwnerOrders();
+      }
+      showToast("Pedidos entregados eliminados");
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeProductDetailModal();
+        closeGoogleLoginModal();
+        closeOwnerLoginModal();
+        closeOrderSuccessModal();
+        toggleCartDrawer(false);
+      }
+    });
+
+    renderProducts();
+    updateCartUI();
+    loadGoogleSession();
+    initFirebase();
+  </script>
+</body>
+</html>
